@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" class="light-theme is-loading">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc" id="metaThemeColor">
+  <meta name="description"
+    content="VJY Designs — End-to-End PCB Design, Schematic Capture, Library Development, Multi-Layer &amp; High-Speed Layout, SI/PI Validation, and Gerber/ODB++ Manufacturing Packages.">
+  <title>VJY Designs | PCB &amp; Hardware Engineering Portfolio</title>
+
+  <link rel="icon" type="image/png" href="./assets/images/vjy-logo.png">
+
+  <!-- Apply saved theme immediately before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('vjy_landing_theme_v2');
+        if (saved === 'dark') {
+          document.documentElement.classList.remove('light-theme');
+          document.documentElement.classList.add('dark-theme');
+          var m = document.getElementById('metaThemeColor');
+          if (m) m.setAttribute('content', '#08080a');
+        }
+      } catch (_) { }
+    })();
+  </script>
+
+  <!-- Critical Preloader CSS (hides content until Material Symbols & fonts load) -->
+  <style>
+    html.is-loading,
+    html.is-loading body {
+      overflow: hidden !important;
+      height: 100%;
+    }
+
+    html.is-loading .site-header,
+    html.is-loading main,
+    html.is-loading .site-footer {
+      visibility: hidden;
+    }
+
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 200000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    html.dark-theme .page-loader {
+      background: #08080a;
+      color: #f8fafc;
+    }
+
+    .page-loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-brand-ring {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+
+    html.dark-theme .loader-brand-ring {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .loader-brand-ring img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .loader-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(37, 99, 235, 0.2);
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: vjySpin 0.8s linear infinite;
+    }
+
+    html.dark-theme .loader-spinner {
+      border-color: rgba(59, 130, 246, 0.2);
+      border-top-color: #3b82f6;
+    }
+
+    .loader-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .loader-sub {
+      font-size: 12.5px;
+      opacity: 0.68;
+    }
+
+    @keyframes vjySpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+
+  <!-- Google Fonts: Outfit, Inter & JetBrains Mono (Matching VJY style.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Google Material Symbols Outlined -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,-50..200&display=block" />
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <!-- Full-Screen Preloader (Visible until icon & UI fonts finish loading) -->
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading VJY Designs">
+    <div class="loader-brand-ring">
+      <img src="./assets/images/vjy-logo.png" alt="VJY Designs">
+    </div>
+    <div class="loader-spinner" aria-hidden="true"></div>
+    <div class="loader-title">VJY Designs</div>
+    <div class="loader-sub">Loading icons &amp; engineering assets...</div>
+  </div>
+  <!-- Scroll Progress Indicator & Animated PCB Trace Canvas -->
+  <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+  <canvas class="pcb-bg-canvas" id="pcbBgCanvas" aria-hidden="true"></canvas>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       STICKY HEADER (.app-header style)
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-group" aria-label="VJY Designs Home">
+        <div class="brand-logo">
+          <img src="./assets/images/vjy-logo.png" alt="VJY Designs Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-wrap">
+          <span class="brand-main-title">VJY Designs</span>
+          <span class="app-tag">PCB &amp; Hardware Engineering</span>
+        </div>
+      </a>
+
+      <nav class="header-nav" id="headerNav" aria-label="Primary Navigation">
+        <a href="#overview" class="nav-link active">Overview</a>
+        <a href="#capabilities" class="nav-link">Capabilities</a>
+        <a href="#portfolio" class="nav-link">Portfolio</a>
+        <a href="#matrix" class="nav-link">Specs Matrix</a>
+        <a href="#process" class="nav-link">Workflow</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-icon btn-secondary" id="btnThemeToggle" title="Switch to Dark Mode"
+          aria-label="Toggle color theme">
+          <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+        </button>
+
+        <button type="button" class="btn btn-solid" id="btnHeaderInquiry" title="Request a Project Quote">
+          <span class="material-symbols-outlined" style="font-size:18px;">mail</span>
+          <span>Request Quote</span>
+        </button>
+
+        <button type="button" class="btn btn-icon btn-secondary mobile-menu-btn" id="btnMobileMenu"
+          aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="material-symbols-outlined" id="mobileMenuIcon">menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-container" id="top">
+
+    <!-- ====================================================================
+         HERO: TEAM INTRODUCTION & INTERACTIVE BOARD SHOWCASE
+         ==================================================================== -->
+    <section class="hero-section" id="overview">
+      <div class="hero-grid">
+        <div class="reveal">
+          <div class="vjy-tagline-strip" aria-label="VJY Designs Team Philosophy">
+            <div class="tagline-pill">
+              <span class="tagline-initial kpi-blue">V</span>
+              <span>Valuing everybody&#39;s input.</span>
+            </div>
+            <div class="tagline-pill">
+              <span class="tagline-initial kpi-cyan">J</span>
+              <span>Juggling skills and talents.</span>
+            </div>
+            <div class="tagline-pill">
+              <span class="tagline-initial kpi-violet">Y</span>
+              <span>Yearning to succeed together.</span>
+            </div>
+          </div>
+
+          <h1 class="hero-title">
+            Precision Hardware &amp; <span class="gradient-text">End-to-End PCB</span> Design
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>VJY Designs</strong> is a specialized hardware and PCB engineering team delivering end-to-end PCB
+            design solutions, encompassing schematic design, component library development, PCB layout and routing,
+            design validation, and fabrication-ready Gerber/ODB++ generation.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#portfolio" class="btn btn-solid">
+              <span class="material-symbols-outlined" style="font-size:19px;">developer_board</span>
+              <span>Explore Portfolio</span>
+            </a>
+            <a href="#capabilities" class="btn btn-secondary">
+              <span class="material-symbols-outlined" style="font-size:19px;">precision_manufacturing</span>
+              <span>Engineering Capabilities</span>
+            </a>
+          </div>
+
+          <div class="hero-standards-strip" aria-label="Key Engineering Standards">
+            <span class="std-chip">
+              <span class="material-symbols-outlined">verified</span>
+              IPC Class 1 / 2 / 3 &amp; Mil-Grade
+            </span>
+            <span class="std-chip">
+              <span class="material-symbols-outlined">speed</span>
+              SI / PI &amp; EMI/EMC Compliant
+            </span>
+            <span class="std-chip">
+              <span class="material-symbols-outlined">layers</span>
+              Rigid, Flex &amp; Panelized Designs
+            </span>
+            <span class="std-chip">
+              <span class="material-symbols-outlined">fact_check</span>
+              DFM / DFA &amp; CAM Verified
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generic Engineering Capabilities KPI Strip -->
+      <div class="kpi-row reveal" aria-label="Core Engineering Capabilities">
+        <div class="kpi-card">
+          <div class="kpi-icon-box kpi-blue">
+            <span class="material-symbols-outlined">layers</span>
+          </div>
+          <div class="kpi-data">
+            <div class="kpi-val tabular-nums" data-count="20" data-prefix="2–" data-suffix=" Layers">2–20 Layers</div>
+            <div class="kpi-label">Simple 2L to Complex Stackups</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box kpi-cyan">
+            <span class="material-symbols-outlined">tune</span>
+          </div>
+          <div class="kpi-data">
+            <div class="kpi-val">All Complexities</div>
+            <div class="kpi-label">Minimal Boards to Dense Systems</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box kpi-emerald">
+            <span class="material-symbols-outlined">verified</span>
+          </div>
+          <div class="kpi-data">
+            <div class="kpi-val">IPC Class 1–3</div>
+            <div class="kpi-label">Commercial, Medical &amp; Mil-Grade</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box kpi-violet">
+            <span class="material-symbols-outlined">design_services</span>
+          </div>
+          <div class="kpi-data">
+            <div class="kpi-val">End-to-End</div>
+            <div class="kpi-label">Library, Layout, SI/PI &amp; Fab Files</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CAPABILITIES & EDA TOOLCHAIN (Optimized from Slide 2)
+         ==================================================================== -->
+    <section class="section-block" id="capabilities">
+      <div class="section-header reveal">
+        <div>
+          <div class="section-kicker">
+            <span class="material-symbols-outlined" style="font-size:16px;">engineering</span>
+            <span>Core Capabilities</span>
+          </div>
+          <h2 class="section-title">End-to-End Hardware Engineering Discipline</h2>
+        </div>
+        <p class="section-desc">
+          From custom footprints and 3D STEP libraries to constraint-driven high-speed routing, SI/PI validation,
+          and complete manufacturing deliverables.
+        </p>
+      </div>
+
+      <div class="capabilities-grid">
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-blue">
+              <span class="material-symbols-outlined">schema</span>
+            </div>
+            <span class="capability-num">01 / CAPTURE</span>
+          </div>
+          <h3 class="capability-title">Schematic &amp; Library Engineering</h3>
+          <p class="capability-text">
+            Precision schematic symbol and PCB footprint authoring with 3D STEP model integration, multi-sheet
+            schematic capture, drafting, and structured BOM generation.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">3D Footprint Libraries</span>
+            <span class="tech-tag">Schematic Capture</span>
+            <span class="tech-tag">BOM Management</span>
+          </div>
+        </article>
+
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-cyan">
+              <span class="material-symbols-outlined">view_quilt</span>
+            </div>
+            <span class="capability-num">02 / LAYOUT</span>
+          </div>
+          <h3 class="capability-title">Placement, Fan-Out &amp; Stackup</h3>
+          <p class="capability-text">
+            Tailored component placement, package fan-out (from standard through-hole/SMD to dense BGAs), layer stackup
+            planning, rigid/flex design, and complete netlist-to-manufacturing PCB layout execution.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">Placement &amp; Routing</span>
+            <span class="tech-tag">Stackup Planning</span>
+            <span class="tech-tag">Rigid &amp; Flex</span>
+          </div>
+        </article>
+
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-violet">
+              <span class="material-symbols-outlined">ssid_chart</span>
+            </div>
+            <span class="capability-num">03 / SIGNAL &amp; POWER</span>
+          </div>
+          <h3 class="capability-title">Digital, High-Speed, RF &amp; Power</h3>
+          <p class="capability-text">
+            From clean everyday analog and digital circuits to controlled-impedance differential pairs, high-speed
+            memory and SerDes buses, mixed-signal isolation, wireless RF, and high-current power electronics.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">Analog &amp; Digital</span>
+            <span class="tech-tag">Controlled Impedance</span>
+            <span class="tech-tag">RF &amp; Power PDN</span>
+          </div>
+        </article>
+
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-emerald">
+              <span class="material-symbols-outlined">graphic_eq</span>
+            </div>
+            <span class="capability-num">04 / INTEGRITY</span>
+          </div>
+          <h3 class="capability-title">SI / PI &amp; EMI/EMC Compliance</h3>
+          <p class="capability-text">
+            Signal Integrity (SI), Power Integrity (PI), and EMI/EMC-compliant layout practices adhering strictly to
+            silicon and high-speed interface vendor design guidelines.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">Signal Integrity</span>
+            <span class="tech-tag">Power Integrity</span>
+            <span class="tech-tag">EMI / EMC</span>
+          </div>
+        </article>
+
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-amber">
+              <span class="material-symbols-outlined">shield</span>
+            </div>
+            <span class="capability-num">05 / STANDARDS</span>
+          </div>
+          <h3 class="capability-title">IPC Class 1–3 &amp; Military-Grade</h3>
+          <p class="capability-text">
+            Compliance-driven PCB engineering tailored for commercial (Class 1/2), life-critical medical equipment
+            (IPC Class 3), and rugged Military-Grade reliability requirements.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">IPC Class 1–3</span>
+            <span class="tech-tag">Medical Grade</span>
+            <span class="tech-tag">Mil-Spec Design</span>
+          </div>
+        </article>
+
+        <article class="capability-card reveal">
+          <div class="capability-card-top">
+            <div class="kpi-icon-box kpi-blue">
+              <span class="material-symbols-outlined">inventory_2</span>
+            </div>
+            <span class="capability-num">06 / RELEASE</span>
+          </div>
+          <h3 class="capability-title">DFM/DFA, CAM &amp; Fab Support</h3>
+          <p class="capability-text">
+            Mechanical enclosure integration, assembly drawings, fabrication notes, design rule verification,
+            Gerber/ODB++ generation, CAM review, and fabrication query resolution.
+          </p>
+          <div class="capability-tags">
+            <span class="tech-tag">Gerber / ODB++</span>
+            <span class="tech-tag">DFM / DFA &amp; CAM</span>
+            <span class="tech-tag">Fab Query Support</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Multi-CAD Tool Expertise Bar -->
+      <div class="eda-toolbar-card reveal">
+        <div class="eda-toolbar-info">
+          <div class="kpi-icon-box kpi-violet">
+            <span class="material-symbols-outlined">design_services</span>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:15px; color:var(--text-primary);">Multi-CAD EDA Tool Expertise</div>
+            <div style="font-size:12.5px; color:var(--text-secondary);">Native project delivery across industry-standard
+              enterprise and open CAD platforms</div>
+          </div>
+        </div>
+        <div class="eda-tools-list">
+          <span class="eda-pill">
+            <span class="dot" style="background:var(--accent-blue);"></span>
+            Cadence OrCAD &amp; Allegro
+          </span>
+          <span class="eda-pill">
+            <span class="dot" style="background:var(--accent-amber);"></span>
+            Altium Designer
+          </span>
+          <span class="eda-pill">
+            <span class="dot" style="background:var(--accent-cyan);"></span>
+            Mentor Graphics PADS
+          </span>
+          <span class="eda-pill">
+            <span class="dot" style="background:var(--accent-green);"></span>
+            KiCad
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE PORTFOLIO SHOWCASE (Designs 1-5 from Slides 3-10)
+         ==================================================================== -->
+    <section class="section-block" id="portfolio">
+      <div class="section-header reveal">
+        <div>
+          <div class="section-kicker">
+            <span class="material-symbols-outlined" style="font-size:16px;">developer_board</span>
+            <span>Sample Portfolio</span>
+          </div>
+          <h2 class="section-title">Representative PCB Design Examples</h2>
+        </div>
+        <p class="section-desc">
+          These example projects represent a slice of our portfolio—alongside both simpler minimal boards and
+          higher-complexity
+          multi-layer builds delivered across industries. Select any card to view 3D assemblies and routing details.
+        </p>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="portfolio-toolbar reveal">
+        <div class="filter-pills" id="domainFilters" role="group" aria-label="Filter designs by domain">
+          <button type="button" class="filter-pill-btn active" data-domain="all">All Designs (5)</button>
+          <button type="button" class="filter-pill-btn" data-domain="high-speed">FPGA &amp; High-Speed</button>
+          <button type="button" class="filter-pill-btn" data-domain="medical">Medical &amp; Class-3</button>
+          <button type="button" class="filter-pill-btn" data-domain="timing-rf">Timing, RF &amp; Flex</button>
+        </div>
+
+        <div class="tool-filter-wrap">
+          <label for="cadToolFilter" style="font-size:12.5px; color:var(--text-secondary); font-weight:600;">EDA
+            Tool:</label>
+          <select id="cadToolFilter" class="tool-select">
+            <option value="all">All CAD Platforms</option>
+            <option value="allegro">OrCAD &amp; Allegro</option>
+            <option value="altium">Altium Designer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Portfolio Grid (Populated dynamically by script.js from curated PPTX data) -->
+      <div class="portfolio-grid" id="portfolioGrid"></div>
+    </section>
+
+    <!-- ====================================================================
+         DESIGN SPECIFICATIONS COMPARISON MATRIX (.data-table style)
+         ==================================================================== -->
+    <section class="section-block" id="matrix">
+      <div class="panel-card reveal" style="margin-top:0;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="material-symbols-outlined">table_chart</span>
+            <span>Technical Specifications Comparison Matrix</span>
+          </div>
+          <span class="app-tag">Click any row to inspect board</span>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table class="data-table" id="specsMatrixTable">
+            <thead>
+              <tr>
+                <th>Design</th>
+                <th>Application Domain</th>
+                <th>Layers</th>
+                <th>Components</th>
+                <th>Connections</th>
+                <th>Core Silicon &amp; Key Interfaces</th>
+                <th>EDA Tool</th>
+                <th style="text-align:right;">View</th>
+              </tr>
+            </thead>
+            <tbody id="specsMatrixBody">
+              <!-- Populated by script.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE ENGINEERING WORKFLOW & TEAM CTA
+         ==================================================================== -->
+    <section class="section-block" id="process">
+      <div class="section-header reveal">
+        <div>
+          <div class="section-kicker">
+            <span class="material-symbols-outlined" style="font-size:16px;">account_tree</span>
+            <span>Execution Process</span>
+          </div>
+          <h2 class="section-title">Netlist-to-Manufacturing Delivery Pipeline</h2>
+        </div>
+        <p class="section-desc">
+          A transparent, milestone-driven design methodology built to pass first-pass silicon bring-up and fab CAM
+          checks.
+        </p>
+      </div>
+
+      <div class="workflow-shell reveal">
+        <div class="workflow-steps-nav" id="workflowStepsNav" role="tablist" aria-label="Engineering workflow stages">
+          <!-- Populated by script.js -->
+        </div>
+
+        <div class="workflow-detail-box" id="workflowDetailBox">
+          <div>
+            <h3 class="wf-detail-title" id="wfDetailTitle"></h3>
+            <p class="wf-detail-desc" id="wfDetailDesc"></p>
+          </div>
+          <div class="wf-deliverables-box">
+            <div class="wf-deliverables-lbl">Key Stage Deliverables</div>
+            <div class="wf-deliverables-list" id="wfDeliverablesList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Introduction & Engagement CTA -->
+      <div class="team-cta-card reveal">
+        <div>
+          <div class="section-kicker">
+            <span class="material-symbols-outlined" style="font-size:16px;">groups</span>
+            <span>Why Partner With VJY Designs</span>
+          </div>
+          <h2 class="section-title" style="margin-bottom:10px;">Engineering-First PCB Partnership</h2>
+          <p class="section-desc">
+            Whether you need a straightforward 2-layer control board, a compact rigid-flex module, or a complex
+            multi-layer high-speed system, our team scales seamlessly to your project complexity, timeline, and quality
+            standards.
+          </p>
+
+          <div class="team-pillars">
+            <div class="team-pillar-item">
+              <span class="material-symbols-outlined">layers</span>
+              <span>Scalable Complexity (2–20 Layers)</span>
+            </div>
+            <div class="team-pillar-item">
+              <span class="material-symbols-outlined">3d_rotation</span>
+              <span>Full 3D STEP &amp; Enclosure Fit Checks</span>
+            </div>
+            <div class="team-pillar-item">
+              <span class="material-symbols-outlined">memory_alt</span>
+              <span>Analog, Digital, RF &amp; Power Expertise</span>
+            </div>
+            <div class="team-pillar-item">
+              <span class="material-symbols-outlined">support_agent</span>
+              <span>Responsive Fab &amp; CAM Query Support</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-action-panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-weight:700; font-size:16px; color:var(--text-primary);">Start a PCB Project Inquiry</span>
+            <span class="status-pill">Ready for New Builds</span>
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5;">
+            Configure your target layer count, IPC class, CAD tool, and interface requirements to open a pre-filled
+            project email directly in your mail app.
+          </p>
+          <button type="button" class="btn btn-solid" id="btnOpenInquiryFromCta" style="height:42px; width:100%;">
+            <span class="material-symbols-outlined" style="font-size:19px;">mail</span>
+            <span>Configure Project Inquiry</span>
+          </button>
+          <a href="#portfolio" class="btn btn-secondary" style="height:40px; width:100%;">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_upward</span>
+            <span>Back to Portfolio Gallery</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CONTACT SECTION
+         ==================================================================== -->
+    <section class="section-block" id="contact">
+      <div class="contact-card reveal">
+        <div class="contact-info">
+          <div class="section-kicker">
+            <span class="material-symbols-outlined" style="font-size:16px;">alternate_email</span>
+            <span>Contact Us</span>
+          </div>
+          <h2 class="section-title" style="margin-bottom:10px;">Discuss Your Next PCB Build</h2>
+          <p class="section-desc">
+            Share your schematic, stackup goals, or layout requirements directly with our engineering team.
+            We support projects ranging from simple 2-layer boards to complex multi-layer assemblies.
+          </p>
+
+          <div class="contact-email-box">
+            <div class="kpi-icon-box kpi-blue">
+              <span class="material-symbols-outlined">mail</span>
+            </div>
+            <div>
+              <div class="contact-email-label">Direct Engineering Email</div>
+              <a href="mailto:vjydesigns@gmail.com?subject=PCB%20Design%20Inquiry" class="contact-email-link">
+                vjydesigns@gmail.com
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-actions-panel">
+          <a href="mailto:vjydesigns@gmail.com?subject=PCB%20Design%20Inquiry" class="btn btn-solid"
+            style="height:44px; width:100%;">
+            <span class="material-symbols-outlined" style="font-size:19px;">send</span>
+            <span>Email vjydesigns@gmail.com</span>
+          </a>
+          <button type="button" class="btn btn-primary" id="btnOpenInquiryFromContact" style="height:42px; width:100%;">
+            <span class="material-symbols-outlined" style="font-size:19px;">tune</span>
+            <span>Configure Guided Inquiry</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnCopyEmail" style="height:40px; width:100%;">
+            <span class="material-symbols-outlined" style="font-size:18px;">content_copy</span>
+            <span>Copy Email Address</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="./assets/images/vjy-logo.png" alt="VJY Designs" style="width:22px; height:22px; border-radius:4px;">
+        <span><strong>VJY Designs</strong> — End-to-End Schematic, PCB Layout &amp; Hardware Engineering</span>
+      </div>
+      <div class="footer-links">
+        <a href="#overview">Overview</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#matrix">Specs Matrix</a>
+        <a href="#process">Workflow</a>
+        <a href="#contact">Contact</a>
+        <a href="mailto:vjydesigns@gmail.com">vjydesigns@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       MODAL 1: INTERACTIVE DESIGN & ROUTING INSPECTOR
+       ====================================================================== -->
+  <div class="modal-overlay" id="modalInspector" role="dialog" aria-modal="true" aria-labelledby="inspectorModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title" id="inspectorModalTitle">
+          <span class="showcase-design-code" id="inspCode">DESIGN-1</span>
+          <span id="inspTitle">MPSoC R&amp;D Card</span>
+          <span class="cad-badge" id="inspCadBadge">OrCAD &amp; Allegro</span>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-icon btn-secondary" id="btnInspPrev" title="Previous Design (Left Arrow)"
+            aria-label="Previous design">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <button type="button" class="btn btn-icon btn-secondary" id="btnInspNext" title="Next Design (Right Arrow)"
+            aria-label="Next design">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+          <button type="button" class="modal-close-btn" id="btnCloseInspector" aria-label="Close inspector">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="inspector-grid">
+        <!-- Interactive Viewer & Hotspots -->
+        <div class="inspector-viewer-card">
+          <div class="viewer-toolbar">
+            <div class="viewer-tabs" id="inspViewTabs"></div>
+            <div class="viewer-controls">
+              <button type="button" class="viewer-tab-btn active" id="btnTogglePins" title="Toggle PCB callout pins">
+                <span class="material-symbols-outlined" style="font-size:15px;">location_on</span>
+                <span>Pins</span>
+              </button>
+              <button type="button" class="viewer-tab-btn" id="btnToggleZoom" title="Toggle zoom inspection">
+                <span class="material-symbols-outlined" style="font-size:15px;">zoom_in</span>
+                <span>Zoom</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="viewer-canvas-wrap" id="inspCanvasWrap">
+            <img id="inspMainImg" src="./assets/images/design1-mpsoc-3d.png" alt="PCB View">
+            <div class="hotspots-layer" id="inspHotspotsLayer"></div>
+          </div>
+
+          <div class="hotspot-tooltip-bar" id="inspTooltipBar">
+            <span>Select a numbered pin on the 3D render or switch tabs to inspect routing close-ups.</span>
+            <span class="mono" style="font-size:11px; color:var(--accent-cyan);" id="inspViewBadge">3D Assembly</span>
+          </div>
+        </div>
+
+        <!-- Technical Breakdown Sidebar -->
+        <div class="inspector-sidebar">
+          <div class="inspector-stat-row" id="inspStatsRow"></div>
+
+          <div class="inspector-block">
+            <h4>Engineering Architecture</h4>
+            <p id="inspOverviewText"></p>
+          </div>
+
+          <div class="inspector-block">
+            <h4>Signal Integrity, Power &amp; Stackup</h4>
+            <ul class="portfolio-highlights" id="inspSpecsList"></ul>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="inspSubsystemChips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: INTERACTIVE PROJECT INQUIRY COMPOSER
+       ====================================================================== -->
+  <div class="modal-overlay" id="modalInquiry" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
+    <div class="modal-dialog modal-dialog-md">
+      <div class="modal-header">
+        <div class="modal-title" id="inquiryModalTitle">
+          <span class="material-symbols-outlined" style="color:var(--btn-primary);">mail</span>
+          <span>Configure PCB Project Inquiry</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseInquiry" aria-label="Close modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="inquiryForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inquiryProjectName">Project / Board Name</label>
+            <input type="text" id="inquiryProjectName" class="form-input"
+              placeholder="e.g. Sensor Interface or Carrier Board" required>
+          </div>
+          <div class="form-group">
+            <label for="inquiryCadTool">Preferred EDA Platform</label>
+            <select id="inquiryCadTool" class="form-select">
+              <option value="Cadence OrCAD & Allegro">Cadence OrCAD &amp; Allegro</option>
+              <option value="Altium Designer">Altium Designer</option>
+              <option value="Mentor Graphics PADS">Mentor Graphics PADS</option>
+              <option value="KiCad">KiCad</option>
+              <option value="Team Recommendation">Team Recommendation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inquiryLayers">Target Layer Stackup</label>
+            <select id="inquiryLayers" class="form-select">
+              <option value="2 Layers (Minimal / Breakout / Control)">2 Layers (Minimal / Breakout / Control)</option>
+              <option value="4–6 Layers (Standard / Mixed-Signal)" selected>4–6 Layers (Standard / Mixed-Signal)
+              </option>
+              <option value="8–12 Layers (High-Speed / Dense)">8–12 Layers (High-Speed / Dense)</option>
+              <option value="14–20 Layers (Complex / Multi-Channel)">14–20 Layers (Complex / Multi-Channel)</option>
+              <option value="Rigid-Flex / Panelized Assembly">Rigid-Flex / Panelized Assembly</option>
+              <option value="Team Recommendation">Team Recommendation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inquiryIpcClass">Compliance &amp; IPC Class</label>
+            <select id="inquiryIpcClass" class="form-select">
+              <option value="IPC Class 2 (Industrial / Commercial)" selected>IPC Class 2 (Industrial / Commercial)
+              </option>
+              <option value="IPC Class 3 (Medical / High-Reliability)">IPC Class 3 (Medical / High-Reliability)</option>
+              <option value="Military-Grade / Ruggedized">Military-Grade / Ruggedized</option>
+              <option value="IPC Class 1 (Prototype / R&D)">IPC Class 1 (Prototype / R&amp;D)</option>
+              <option value="Team Recommendation">Team Recommendation</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="inquiryInterfaces">Key Interfaces &amp; Design Complexity</label>
+            <input type="text" id="inquiryInterfaces" class="form-input"
+              placeholder="e.g. Power supply, MCU/Sensor I/O, USB/RS485, High-Speed Memory, RF, or PCIe">
+          </div>
+          <div class="form-group full">
+            <label for="inquiryNotes">Scope &amp; Deliverables Needed</label>
+            <textarea id="inquiryNotes" class="form-textarea"
+              placeholder="e.g. Schematic capture, 3D footprint creation, constraint-driven layout, SI/PI review, Gerber &amp; ODB++ manufacturing package..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelInquiry">Close</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyInquiryDetails">
+            <span class="material-symbols-outlined" style="font-size:17px;">content_copy</span>
+            <span>Copy Details</span>
+          </button>
+          <button type="submit" class="btn btn-solid">
+            <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+            <span>Open Mail App</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./script.js"></script>
+</body>
+
+</html>

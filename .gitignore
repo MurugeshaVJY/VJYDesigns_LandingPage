@@ -1,0 +1,7 @@
+# Office temporary lock files & source presentation deck
+~$*
+*.pptx
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
