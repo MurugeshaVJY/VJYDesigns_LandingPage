@@ -643,12 +643,12 @@
 
       // Card
       const card = document.createElement('article');
-      card.className = `portfolio-card${d.featured && activeDomain === 'all' && activeTool === 'all' ? ' featured-wide' : ''}${visible ? '' : ' hidden-card'}`;
+      card.className = `portfolio-card${visible ? '' : ' hidden-card'}`;
       card.tabIndex = 0;
       card.setAttribute('aria-label', `${d.title} — click to inspect`);
 
       const highlightsHtml = d.highlights
-        .slice(0, d.featured ? 5 : 3)
+        .slice(0, 5)
         .map(
           (h) =>
             `<li><span class="material-symbols-outlined">check_circle</span><span>${escapeHtml(h)}</span></li>`

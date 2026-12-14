@@ -1046,7 +1046,7 @@ button:active,
 
 .portfolio-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 
@@ -1056,16 +1056,10 @@ button:active,
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--card-shadow);
-  display: flex;
-  flex-direction: column;
-  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
-  cursor: pointer;
-}
-
-.portfolio-card.featured-wide {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
+  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+  cursor: pointer;
 }
 
 .portfolio-card:hover {
@@ -1082,14 +1076,8 @@ button:active,
   position: relative;
   background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1), var(--bg-sidebar) 80%);
   overflow: hidden;
-  min-height: 250px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.portfolio-card.featured-wide .portfolio-media {
-  border-bottom: none;
-  border-right: 1px solid var(--border-color);
   min-height: 340px;
+  border-right: 1px solid var(--border-color);
 }
 
 .portfolio-media img {
@@ -2029,7 +2017,7 @@ button:active,
    ========================================================================== */
 @media (max-width: 1024px) {
   .hero-grid,
-  .portfolio-card.featured-wide,
+  .portfolio-card,
   .inspector-grid,
   .workflow-detail-box,
   .team-cta-card,
@@ -2037,7 +2025,7 @@ button:active,
     grid-template-columns: 1fr;
   }
 
-  .portfolio-card.featured-wide .portfolio-media {
+  .portfolio-media {
     border-right: none;
     border-bottom: 1px solid var(--border-color);
     min-height: 260px;
