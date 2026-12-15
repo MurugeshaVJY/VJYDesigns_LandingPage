@@ -662,7 +662,7 @@
             <span class="design-id-pill">${d.code}</span>
             <span class="view-count-pill">
               <span class="material-symbols-outlined" style="font-size:14px;">photo_library</span>
-              <span>${d.views.length} View${d.views.length > 1 ? 's' : ''} &amp; Pins</span>
+              <span>${d.views.length} View${d.views.length > 1 ? 's' : ''} &amp; Pointers</span>
             </span>
           </div>
         </div>
@@ -872,7 +872,7 @@
         hotspotsLayer.appendChild(pin);
       });
       tooltipBar.innerHTML = `
-        <span>Click any numbered pin (1–${d.hotspots.length}) to inspect PCB subsystems, or use Zoom.</span>
+        <span>Click any numbered pointer (1–${d.hotspots.length}) to inspect PCB subsystems, or use Zoom.</span>
         <span class="mono" style="font-size:11px; color:var(--accent-cyan);">${escapeHtml(view.badge)}</span>
       `;
     } else {
